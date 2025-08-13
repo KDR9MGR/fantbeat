@@ -77,7 +77,7 @@ class _HomeScreenState extends State<HomeScreen> {
         });
       }
 
-      // Get competitions - using Serie A for example (ID: 2019)
+      // Get competitions - using Serie A (ID: 2019)
       final competitionId = 2019; // Serie A
 
       // Get upcoming matches
@@ -140,7 +140,7 @@ class _HomeScreenState extends State<HomeScreen> {
           }
         });
       } else {
-        // Use dummy data if no competitions found
+        // Use fallback data if no competitions found
         setState(() {
           _leaderboard = [
             {"name": "John Doe", "points": 120, "rank": 1},

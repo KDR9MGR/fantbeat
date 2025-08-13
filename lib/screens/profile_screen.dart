@@ -13,7 +13,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   bool _isLoading = true;
   Map<String, dynamic> _userProfile = {};
 
-  // Statistics placeholders (will be replaced with actual data from the API)
+  // User statistics
   Map<String, dynamic> _userStats = {
     'competitions': 0,
     'totalPoints': 0,

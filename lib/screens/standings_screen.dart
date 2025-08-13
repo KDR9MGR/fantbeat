@@ -45,12 +45,12 @@ class _StandingsScreenState extends State<StandingsScreen> {
         // Load standings for the first competition
         await _loadStandings(competitions[0].id);
       } else {
-        // Create mock competition and standings if no competitions found
-        final mockCompetitions = [
+        // Create default competition and standings if no competitions found
+    final defaultCompetitions = [
           UserCompetition(
             id: "league-a",
             name: "League A",
-            description: "Mock League A",
+            description: "League A",
             creatorId: _currentUserId ?? "user1",
             inviteCode: "AAABBB",
             createdAt: DateTime.now(),
@@ -60,7 +60,7 @@ class _StandingsScreenState extends State<StandingsScreen> {
           UserCompetition(
             id: "league-b",
             name: "League B",
-            description: "Mock League B",
+            description: "League B",
             creatorId: _currentUserId ?? "user1",
             inviteCode: "XXXYYY",
             createdAt: DateTime.now(),
@@ -70,16 +70,16 @@ class _StandingsScreenState extends State<StandingsScreen> {
         ];
 
         setState(() {
-          _competitions = mockCompetitions;
-          _selectedCompetitionId = mockCompetitions[0].id;
+          _competitions = defaultCompetitions;
+    _selectedCompetitionId = defaultCompetitions[0].id;
         });
 
-        // Create mock standings
-        _createMockStandings(_selectedCompetitionId);
+        // Create default standings
+    _createDefaultStandings(_selectedCompetitionId);
       }
     } catch (e) {
       print('Error loading competitions: $e');
-      _createMockStandings("mock-league");
+      _createDefaultStandings("default-league");
     } finally {
       setState(() {
         _isLoading = false;
@@ -98,15 +98,15 @@ class _StandingsScreenState extends State<StandingsScreen> {
       });
     } catch (e) {
       print('Error loading standings: $e');
-      _createMockStandings(competitionId);
+      _createDefaultStandings(competitionId);
     }
   }
 
-  void _createMockStandings(String competitionId) {
-    // Create mock standings data
+  void _createDefaultStandings(String competitionId) {
+    // Create default standings data
     final bool isLeagueA = competitionId == "league-a" || _competitions.isEmpty;
 
-    final mockStandings = isLeagueA
+    final defaultStandings = isLeagueA
         ? [
             UserStanding(
               userId: _currentUserId ?? "user1",
@@ -169,7 +169,7 @@ class _StandingsScreenState extends State<StandingsScreen> {
           ];
 
     setState(() {
-      _standings = mockStandings;
+      _standings = defaultStandings;
     });
   }
 

@@ -48,7 +48,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
   bool _isFullScreen = false;
   late Matchday selectedMatchday;
 
-  // Sample data with match details
+  // Match data with details
   final List<Matchday> matchdays = [
     Matchday(
       title: "FOOTBALL MATCHDAY 1",

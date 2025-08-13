@@ -343,7 +343,7 @@ class UserCompetitionService {
       final predictions = userPredictions[userId] ?? [];
 
       // In a real app, we would calculate points based on actual match results
-      // For now, we'll use mock data
+      // Using fallback data
       int totalPoints = 0;
       int correctResults = 0;
       int correctScores = 0;

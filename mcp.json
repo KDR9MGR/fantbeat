@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "mcp.config.usrlocalmcp.supabase": {
+      "command": "npx",
+      "args": [
+        "@supabase/mcp-server",
+        "--project-ref", "atfodmkuebdftmsteawv",
+        "--access-token", "sb_secret_DFZZw5Vn1CbtLYAqZKp6aw_-bZcizRp"
+      ],
+      "env": {
+        "SUPABASE_ACCESS_TOKEN": "sb_secret_DFZZw5Vn1CbtLYAqZKp6aw_-bZcizRp"
+      }
+    }
+  }
+}

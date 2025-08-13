@@ -51,6 +51,7 @@ class AuthService {
           'email': response.user!.email,
           'token': response.session?.accessToken ?? '',
           'name': response.user!.userMetadata?['name'] ?? '',
+          'role': 'user', // Default role
         };
 
         await saveUserToken(userData['token']);
@@ -63,6 +64,67 @@ class AuthService {
     } catch (e) {
       throw Exception('Login failed: ${e.toString()}');
     }
+  }
+
+  // Admin login functionality
+  static Future<Map<String, dynamic>> adminLogin(
+      String email, String password) async {
+    try {
+      final response = await _supabase.auth.signInWithPassword(
+        email: email,
+        password: password,
+      );
+
+      if (response.user != null) {
+        // Check if user is admin (for now, check against predefined admin emails)
+        final isAdmin = _isAdminEmail(email);
+        
+        if (!isAdmin) {
+          await _supabase.auth.signOut();
+          throw Exception('Access denied: Admin privileges required');
+        }
+
+        final userData = {
+          'id': response.user!.id,
+          'email': response.user!.email,
+          'token': response.session?.accessToken ?? '',
+          'name': response.user!.userMetadata?['name'] ?? 'Admin',
+          'role': 'admin',
+        };
+
+        await saveUserToken(userData['token']);
+        await saveUserProfile(userData);
+
+        return userData;
+      } else {
+        throw Exception('Admin login failed: Invalid credentials');
+      }
+    } catch (e) {
+      throw Exception('Admin login failed: ${e.toString()}');
+    }
+  }
+
+  // Check if email is in admin list
+  static bool _isAdminEmail(String email) {
+    final adminEmails = [
+      'admin@fantabet.com',
+      'administrator@fantabet.com',
+      'support@fantabet.com',
+      // Add more admin emails as needed
+    ];
+    return adminEmails.contains(email.toLowerCase());
+  }
+
+  // Check if current user is admin
+  static Future<bool> isAdmin() async {
+    final userData = await getUserProfile();
+    return userData != null && userData['role'] == 'admin';
+  }
+
+  // Get user role
+  static Future<String> getUserRole() async {
+    final userData = await getUserProfile();
+    return userData?['role'] ?? 'user';
   }
 
   // Registration functionality - using Supabase authentication

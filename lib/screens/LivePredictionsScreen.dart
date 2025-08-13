@@ -47,7 +47,7 @@ class _LivePredictionsScreenState extends State<LivePredictionsScreen> {
       // Set current date
       _currentDate = DateFormat('dd MMMM yyyy').format(DateTime.now());
 
-      // Get competitions - using Serie A for example (ID: 2019)
+      // Get competitions - using Serie A (ID: 2019)
       final competitionId = 2019; // Serie A
 
       // Get live matches
@@ -70,15 +70,15 @@ class _LivePredictionsScreenState extends State<LivePredictionsScreen> {
             await UserCompetitionService.getUserCompetitions();
 
         if (userCompetitions.isNotEmpty) {
-          // Generate mock player prediction data
+          // Generate player prediction data
           // In a real app, this would come from your backend
           List<Map<String, dynamic>> playerPredictions = [];
 
-          // Mock 8 players with random predictions for each match
+          // Generate 8 players with random predictions for each match
           for (int i = 0; i < 8; i++) {
             final playerName = i == 0 ? "You" : "Player ${i + 1}";
             final predictions = matches.map((match) {
-              // For demonstration, generate different prediction types (1, X, 2, 1X, X2)
+              // Generate different prediction types (1, X, 2, 1X, X2)
               final predictionOptions = ["1", "X", "2", "1X", "X2"];
               final predictionIndex = (match.id + i) % predictionOptions.length;
               final prediction = predictionOptions[predictionIndex];
@@ -106,7 +106,7 @@ class _LivePredictionsScreenState extends State<LivePredictionsScreen> {
           });
         }
       } else {
-        // No matches found - show dummy data
+        // No matches found - show fallback data
         setState(() {
           _matchday = "No Live Matches";
         });

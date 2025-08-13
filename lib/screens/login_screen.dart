@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:fantaschedina/screens/register_screen.dart';
 import 'package:fantaschedina/screens/competition_management_screen.dart';
+import 'package:fantaschedina/screens/admin_login_screen.dart';
 import 'package:fantaschedina/main.dart';
 import 'package:fantaschedina/services/auth_service.dart';
 
@@ -377,6 +378,50 @@ class _LoginScreenState extends State<LoginScreen> {
                           style: TextStyle(
                             color: const Color(0xFFFFD700), // Gold
                             fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+
+                      const SizedBox(height: 16),
+
+                      // Admin login link
+                      Container(
+                        width: double.infinity,
+                        child: TextButton.icon(
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => const AdminLoginScreen(),
+                              ),
+                            );
+                          },
+                          icon: Icon(
+                            Icons.admin_panel_settings,
+                            color: Colors.red[400],
+                            size: 18,
+                          ),
+                          label: Text(
+                            'Administrator Login',
+                            style: GoogleFonts.inter(
+                              color: Colors.red[400],
+                              fontWeight: FontWeight.w600,
+                              fontSize: 14,
+                            ),
+                          ),
+                          style: TextButton.styleFrom(
+                            backgroundColor: Colors.red.withOpacity(0.1),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 12,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                              side: BorderSide(
+                                color: Colors.red.withOpacity(0.3),
+                                width: 1,
+                              ),
+                            ),
                           ),
                         ),
                       ),

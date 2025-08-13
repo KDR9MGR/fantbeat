@@ -158,7 +158,7 @@ class _MainLayoutState extends State<MainLayout> {
 
   void _checkAuthStatusPeriodically() {
     // You could implement periodic checks here if needed
-    // For example, checking token expiration every few minutes
+    // Checking token expiration periodically
   }
 
   @override

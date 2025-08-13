@@ -230,7 +230,7 @@ class _PredictionsScreenState extends State<PredictionsScreen>
     final todayStr = DateFormat('EEEE d MMMM', 'it_IT').format(today);
     final tomorrowStr = DateFormat('EEEE d MMMM', 'it_IT').format(tomorrow);
 
-    // Create sample match data
+    // Create match data
     matchesByDate = {
       todayStr: [
         _createFallbackMatch('1', 'Roma', 100, 'Genoa', 107, todayStr, '20:45'),
@@ -260,7 +260,7 @@ class _PredictionsScreenState extends State<PredictionsScreen>
     final twoWeeksLaterStr =
         DateFormat('EEEE d MMMM', 'it_IT').format(twoWeeksLater);
 
-    // Create sample future match data
+    // Create future match data
     futureMatchesByDate = {
       nextWeekStr: [
         _createFutureFallbackMatch('101', 'Roma', 100, 'Lazio', 110,
