@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
-import 'package:shared_preferences/shared_preferences.dart';
 
 class ApiService {
   // API key from the Python code
@@ -83,6 +82,27 @@ class ApiService {
     } else {
       throw Exception(
           'Failed to load matches. Status code: ${response.statusCode}');
+    }
+  }
+
+  // Get standings for a specific competition
+  static Future<Map<String, dynamic>> getStandingsForCompetition(
+      int competitionId) async {
+    final url = '$baseUrl/competitions/$competitionId/standings';
+    final response = await http.get(
+      Uri.parse(url),
+      headers: footballApiHeaders,
+    );
+
+    if (response.statusCode == 200) {
+      return jsonDecode(response.body);
+    } else if (response.statusCode == 403) {
+      throw Exception('Access denied. Check if the API key is valid for standings.');
+    } else if (response.statusCode == 400) {
+      throw Exception('Bad request. Competition may not have standings available.');
+    } else {
+      throw Exception(
+          'Failed to load standings. Status code: ${response.statusCode}');
     }
   }
 }

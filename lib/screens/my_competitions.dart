@@ -1,8 +1,9 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:http/http.dart' as http;
-import 'package:shared_preferences/shared_preferences.dart';
+import '../services/user_competition_service.dart';
+import '../services/auth_service.dart';
+import '../models/football_data_models.dart';
 
 class MyCompetitionsScreen extends StatefulWidget {
   const MyCompetitionsScreen({Key? key}) : super(key: key);
@@ -12,7 +13,7 @@ class MyCompetitionsScreen extends StatefulWidget {
 }
 
 class _MyCompetitionsScreenState extends State<MyCompetitionsScreen> {
-  List<dynamic> _competitions = [];
+  List<UserCompetition> _competitions = [];
   bool _isLoading = true;
   String? _errorMessage;
 
@@ -29,45 +30,21 @@ class _MyCompetitionsScreenState extends State<MyCompetitionsScreen> {
     });
 
     try {
-      // Get user ID from SharedPreferences
-      final prefs = await SharedPreferences.getInstance();
-      final userProfileStr = prefs.getString('user_profile');
+      // Get user profile to check if logged in
+      final userProfile = await AuthService.getUserProfile();
+      
+      if (userProfile != null) {
+        print('Fetching competitions for user ID: ${userProfile['id']}');
 
-      if (userProfileStr != null) {
-        final userProfile = json.decode(userProfileStr);
-        final userId = userProfile['id'];
+        // Fetch user competitions using local service
+        final competitions = await UserCompetitionService.getUserCompetitions();
 
-        print('Fetching competitions for user ID: $userId');
+        setState(() {
+          _competitions = competitions;
+          _isLoading = false;
+        });
 
-        // Fetch user competitions
-        final response = await http.get(
-          Uri.parse(
-              'https://fantabet.aiserviceshop.com/user_competitions.php?user_id=$userId'),
-        );
-
-        print('Response status code: ${response.statusCode}');
-        print('Response body: ${response.body}');
-
-        if (response.statusCode == 200) {
-          final data = json.decode(response.body);
-
-          if (data['status'] == 'success') {
-            setState(() {
-              _competitions = data['competitions'] ?? [];
-              _isLoading = false;
-            });
-          } else {
-            setState(() {
-              _errorMessage = data['message'] ?? 'Failed to load competitions';
-              _isLoading = false;
-            });
-          }
-        } else {
-          setState(() {
-            _errorMessage = 'Server error. Please try again.';
-            _isLoading = false;
-          });
-        }
+        print('Found ${competitions.length} competitions');
       } else {
         setState(() {
           _errorMessage = 'User profile not found. Please log in again.';
@@ -77,7 +54,7 @@ class _MyCompetitionsScreenState extends State<MyCompetitionsScreen> {
     } catch (e) {
       print('Error fetching competitions: $e');
       setState(() {
-        _errorMessage = 'Network error: ${e.toString()}';
+        _errorMessage = 'Error loading competitions: ${e.toString()}';
         _isLoading = false;
       });
     }
@@ -146,8 +123,7 @@ class _MyCompetitionsScreenState extends State<MyCompetitionsScreen> {
                             child: ListTile(
                               contentPadding: const EdgeInsets.all(16),
                               title: Text(
-                                competition['competition_name'] ??
-                                    'Unnamed Competition',
+                                competition.name,
                                 style: const TextStyle(
                                   color: Colors.white,
                                   fontWeight: FontWeight.bold,
@@ -159,19 +135,19 @@ class _MyCompetitionsScreenState extends State<MyCompetitionsScreen> {
                                 children: [
                                   const SizedBox(height: 8),
                                   Text(
-                                    'Double Chances: ${competition['double_chances'] ?? 'N/A'}',
+                                    'Description: ${competition.description}',
                                     style:
                                         const TextStyle(color: Colors.white70),
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
-                                    'Admin: ${competition['admin_name'] ?? 'Unknown'}',
+                                    'Members: ${competition.members.length}',
                                     style:
                                         const TextStyle(color: Colors.white70),
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
-                                    'Public: ${competition['is_public'] == '1' ? 'Yes' : 'No'}',
+                                    'Invite Code: ${competition.inviteCode}',
                                     style:
                                         const TextStyle(color: Colors.white70),
                                   ),

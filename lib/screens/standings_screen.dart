@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:fantaschedina/services/user_competition_service.dart';
 import 'package:fantaschedina/services/auth_service.dart';
 import 'package:fantaschedina/models/football_data_models.dart';
+import 'package:fantaschedina/services/football_api_provider.dart';
 
 class StandingsScreen extends StatefulWidget {
   const StandingsScreen({super.key});
@@ -15,6 +16,8 @@ class _StandingsScreenState extends State<StandingsScreen> {
   List<UserCompetition> _competitions = [];
   String _selectedCompetitionId = "";
   List<UserStanding> _standings = [];
+  List<TableEntry> _footballStandings = [];
+  bool _isFootballLeague = false;
   String? _currentUserId;
 
   @override
@@ -36,14 +39,28 @@ class _StandingsScreenState extends State<StandingsScreen> {
       // Get user competitions
       final competitions = await UserCompetitionService.getUserCompetitions();
 
-      if (competitions.isNotEmpty) {
+      // Add Serie A as a special option
+      final serieACompetition = UserCompetition(
+        id: "serie-a",
+        name: "Serie A Standings",
+        description: "Official Serie A league standings",
+        creatorId: "system",
+        inviteCode: "SERIEA",
+        createdAt: DateTime.now(),
+        members: [],
+        includedCompetitionIds: [2019],
+      );
+
+      final allCompetitions = [serieACompetition, ...competitions];
+
+      if (allCompetitions.isNotEmpty) {
         setState(() {
-          _competitions = competitions;
-          _selectedCompetitionId = competitions[0].id;
+          _competitions = allCompetitions;
+          _selectedCompetitionId = allCompetitions[0].id;
         });
 
-        // Load standings for the first competition
-        await _loadStandings(competitions[0].id);
+        // Load standings for the first competition (Serie A)
+        await _loadStandings(allCompetitions[0].id);
       } else {
         // Create default competition and standings if no competitions found
     final defaultCompetitions = [
@@ -89,16 +106,50 @@ class _StandingsScreenState extends State<StandingsScreen> {
 
   Future<void> _loadStandings(String competitionId) async {
     try {
-      // Get standings for the selected competition
-      final standings =
-          await UserCompetitionService.getCompetitionStandings(competitionId);
+      // Check if this is Serie A (football league) or user competition
+      if (competitionId == "serie-a" || competitionId.contains("2019")) {
+        // Load football league standings for Serie A
+        await _loadFootballStandings(2019); // Serie A competition ID
+      } else {
+        // Load user competition standings
+        final standings =
+            await UserCompetitionService.getCompetitionStandings(competitionId);
 
-      setState(() {
-        _standings = standings;
-      });
+        setState(() {
+          _standings = standings;
+          _isFootballLeague = false;
+        });
+      }
     } catch (e) {
       print('Error loading standings: $e');
       _createDefaultStandings(competitionId);
+    }
+  }
+
+  Future<void> _loadFootballStandings(int competitionId) async {
+    try {
+      final standingsResponse = await FootballApiProvider.getStandingsForCompetition(competitionId);
+      
+      if (standingsResponse.standings.isNotEmpty) {
+        setState(() {
+          _footballStandings = standingsResponse.standings.first.table;
+          _isFootballLeague = true;
+        });
+      } else {
+        throw Exception('No standings data available');
+      }
+    } catch (e) {
+      print('Error loading football standings: $e');
+      // Show error message to user
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Failed to load Serie A standings: ${e.toString()}'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+      _createDefaultStandings("serie-a");
     }
   }
 
@@ -253,55 +304,9 @@ class _StandingsScreenState extends State<StandingsScreen> {
                             ),
                             Divider(),
                             Expanded(
-                              child: ListView.builder(
-                                itemCount: _standings.length,
-                                itemBuilder: (context, index) {
-                                  final standing = _standings[index];
-                                  final bool isLoggedInUser =
-                                      standing.userId == _currentUserId;
-
-                                  return Card(
-                                    color: isLoggedInUser
-                                        ? Colors.blue.shade100
-                                        : Colors.white,
-                                    elevation: 2,
-                                    margin: EdgeInsets.symmetric(vertical: 8),
-                                    child: ListTile(
-                                      contentPadding:
-                                          EdgeInsets.symmetric(horizontal: 8),
-                                      leading: CircleAvatar(
-                                        backgroundColor: Colors.blue.shade700,
-                                        child: Text(
-                                          "${index + 1}",
-                                          style: TextStyle(color: Colors.white),
-                                        ),
-                                      ),
-                                      title: Text(
-                                        standing.userName,
-                                        style: TextStyle(
-                                          fontWeight: isLoggedInUser
-                                              ? FontWeight.bold
-                                              : FontWeight.normal,
-                                        ),
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                      subtitle: Text(
-                                        "Correct: ${standing.correctResults} (${standing.correctScores} perfect)",
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                      trailing: Text(
-                                        "Points: ${standing.totalPoints}",
-                                        style: TextStyle(
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 16,
-                                          color: Colors.blue.shade900,
-                                        ),
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                    ),
-                                  );
-                                },
-                              ),
+                              child: _isFootballLeague 
+                                ? _buildFootballStandings()
+                                : _buildUserStandings(),
                             ),
                           ],
                         ),
@@ -312,5 +317,114 @@ class _StandingsScreenState extends State<StandingsScreen> {
               ),
             ),
     );
+  }
+
+  Widget _buildFootballStandings() {
+    return ListView.builder(
+      itemCount: _footballStandings.length,
+      itemBuilder: (context, index) {
+        final entry = _footballStandings[index];
+        
+        return Card(
+          elevation: 2,
+          margin: EdgeInsets.symmetric(vertical: 4),
+          child: ListTile(
+            contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+            leading: CircleAvatar(
+              backgroundColor: _getPositionColor(entry.position),
+              child: Text(
+                "${entry.position}",
+                style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+              ),
+            ),
+            title: Text(
+              entry.team.name,
+              style: TextStyle(fontWeight: FontWeight.bold),
+              overflow: TextOverflow.ellipsis,
+            ),
+            subtitle: Text(
+              "P: ${entry.playedGames} | W: ${entry.won} | D: ${entry.draw} | L: ${entry.lost}",
+              style: TextStyle(fontSize: 12),
+            ),
+            trailing: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  "${entry.points}",
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 18,
+                    color: Colors.blue.shade900,
+                  ),
+                ),
+                Text(
+                  "GD: ${entry.goalDifference > 0 ? '+' : ''}${entry.goalDifference}",
+                  style: TextStyle(fontSize: 10, color: Colors.grey.shade600),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildUserStandings() {
+    return ListView.builder(
+      itemCount: _standings.length,
+      itemBuilder: (context, index) {
+        final standing = _standings[index];
+        final bool isLoggedInUser = standing.userId == _currentUserId;
+
+        return Card(
+          color: isLoggedInUser ? Colors.blue.shade100 : Colors.white,
+          elevation: 2,
+          margin: EdgeInsets.symmetric(vertical: 8),
+          child: ListTile(
+            contentPadding: EdgeInsets.symmetric(horizontal: 8),
+            leading: CircleAvatar(
+              backgroundColor: Colors.blue.shade700,
+              child: Text(
+                "${index + 1}",
+                style: TextStyle(color: Colors.white),
+              ),
+            ),
+            title: Text(
+              standing.userName,
+              style: TextStyle(
+                fontWeight: isLoggedInUser ? FontWeight.bold : FontWeight.normal,
+              ),
+              overflow: TextOverflow.ellipsis,
+            ),
+            subtitle: Text(
+              "Correct: ${standing.correctResults} (${standing.correctScores} perfect)",
+              overflow: TextOverflow.ellipsis,
+            ),
+            trailing: Text(
+              "Points: ${standing.totalPoints}",
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 16,
+                color: Colors.blue.shade900,
+              ),
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Color _getPositionColor(int position) {
+    if (position <= 4) {
+      return Colors.green; // Champions League
+    } else if (position <= 6) {
+      return Colors.orange; // Europa League
+    } else if (position >= 18) {
+      return Colors.red; // Relegation
+    } else {
+      return Colors.blue.shade700; // Mid-table
+    }
   }
 }

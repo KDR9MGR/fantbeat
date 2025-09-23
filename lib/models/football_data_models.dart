@@ -312,6 +312,105 @@ class UserCompetition {
   }
 }
 
+// Football league standings
+class StandingsResponse {
+  final Competition competition;
+  final List<StandingTable> standings;
+
+  StandingsResponse({
+    required this.competition,
+    required this.standings,
+  });
+
+  factory StandingsResponse.fromJson(Map<String, dynamic> json) {
+    return StandingsResponse(
+      competition: Competition.fromJson(json['competition']),
+      standings: (json['standings'] as List)
+          .map((standing) => StandingTable.fromJson(standing))
+          .toList(),
+    );
+  }
+}
+
+class StandingTable {
+  final String stage;
+  final String type;
+  final String? group;
+  final List<TableEntry> table;
+
+  StandingTable({
+    required this.stage,
+    required this.type,
+    this.group,
+    required this.table,
+  });
+
+  factory StandingTable.fromJson(Map<String, dynamic> json) {
+    return StandingTable(
+      stage: json['stage'],
+      type: json['type'],
+      group: json['group'],
+      table: (json['table'] as List)
+          .map((entry) => TableEntry.fromJson(entry))
+          .toList(),
+    );
+  }
+}
+
+class TableEntry {
+  final int position;
+  final Team team;
+  final int playedGames;
+  final Form? form;
+  final int won;
+  final int draw;
+  final int lost;
+  final int points;
+  final int goalsFor;
+  final int goalsAgainst;
+  final int goalDifference;
+
+  TableEntry({
+    required this.position,
+    required this.team,
+    required this.playedGames,
+    this.form,
+    required this.won,
+    required this.draw,
+    required this.lost,
+    required this.points,
+    required this.goalsFor,
+    required this.goalsAgainst,
+    required this.goalDifference,
+  });
+
+  factory TableEntry.fromJson(Map<String, dynamic> json) {
+    return TableEntry(
+      position: json['position'],
+      team: Team.fromJson(json['team']),
+      playedGames: json['playedGames'],
+      form: json['form'] != null ? Form.fromJson(json['form']) : null,
+      won: json['won'],
+      draw: json['draw'],
+      lost: json['lost'],
+      points: json['points'],
+      goalsFor: json['goalsFor'],
+      goalsAgainst: json['goalsAgainst'],
+      goalDifference: json['goalDifference'],
+    );
+  }
+}
+
+class Form {
+  final String form;
+
+  Form({required this.form});
+
+  factory Form.fromJson(Map<String, dynamic> json) {
+    return Form(form: json['form'] ?? '');
+  }
+}
+
 // User standings in a competition
 class UserStanding {
   final String userId;

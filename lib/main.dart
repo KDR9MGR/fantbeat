@@ -29,6 +29,7 @@ class FantaSchedina extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'FantaSchedina',
+      debugShowCheckedModeBanner: false,
       theme: ThemeData(
         primaryColor: const Color(0xFF2C0B4F),
         scaffoldBackgroundColor: const Color(0xFF1A0B2E),

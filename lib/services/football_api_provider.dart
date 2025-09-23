@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'package:fantaschedina/models/football_data_models.dart';
 import 'package:fantaschedina/services/api_service.dart';
 
@@ -158,6 +157,16 @@ class FootballApiProvider {
       }).toList();
     } catch (e) {
       throw Exception('Failed to load team matches: $e');
+    }
+  }
+
+  // Get standings for a specific competition
+  static Future<StandingsResponse> getStandingsForCompetition(int competitionId) async {
+    try {
+      final response = await ApiService.getStandingsForCompetition(competitionId);
+      return StandingsResponse.fromJson(response);
+    } catch (e) {
+      throw Exception('Failed to load Serie A standings: $e');
     }
   }
 }
