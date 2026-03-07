@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'login_screen.dart';
 import 'package:fantaschedina/services/auth_service.dart';
 
 class RegisterScreen extends StatefulWidget {
@@ -38,7 +37,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
       try {
         // Call the register method from AuthService
-        final userData = await AuthService.register(
+        await AuthService.register(
           _nameController.text.trim(),
           _emailController.text.trim(),
           _passwordController.text.trim(),

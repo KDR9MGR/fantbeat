@@ -37,7 +37,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
       try {
         // Call the login method from AuthService
-        final userData = await AuthService.login(
+        await AuthService.login(
           _emailController.text.trim(),
           _passwordController.text.trim(),
         );
@@ -270,67 +270,6 @@ class _LoginScreenState extends State<LoginScreen> {
                                 ),
                         ),
                       ),
-                      const SizedBox(height: 20),
-
-                      // Or continue with
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Divider(
-                              color: Colors.white38,
-                              thickness: 1,
-                            ),
-                          ),
-                          Padding(
-                            padding:
-                                const EdgeInsets.symmetric(horizontal: 16.0),
-                            child: Text(
-                              'OR',
-                              style: TextStyle(
-                                color: Colors.white70,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ),
-                          Expanded(
-                            child: Divider(
-                              color: Colors.white38,
-                              thickness: 1,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 20),
-
-                      // Social Login Buttons
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          _socialLoginButton(
-                            icon: Icons.g_mobiledata,
-                            color: Colors.red,
-                            onPressed: () {
-                              // Google login
-                            },
-                          ),
-                          const SizedBox(width: 24),
-                          _socialLoginButton(
-                            icon: Icons.facebook,
-                            color: Colors.blue,
-                            onPressed: () {
-                              // Facebook login
-                            },
-                          ),
-                          const SizedBox(width: 24),
-                          _socialLoginButton(
-                            icon: Icons.apple,
-                            color: Colors.white,
-                            onPressed: () {
-                              // Apple login
-                            },
-                          ),
-                        ],
-                      ),
                       const SizedBox(height: 32),
 
                       // Register link
@@ -431,31 +370,6 @@ class _LoginScreenState extends State<LoginScreen> {
               ],
             ),
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget _socialLoginButton({
-    required IconData icon,
-    required Color color,
-    required VoidCallback onPressed,
-  }) {
-    return InkWell(
-      onTap: onPressed,
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-        width: 50,
-        height: 50,
-        decoration: BoxDecoration(
-          color: const Color(0xFF2C0B4F).withOpacity(0.6),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.white24),
-        ),
-        child: Icon(
-          icon,
-          color: color,
-          size: 30,
         ),
       ),
     );

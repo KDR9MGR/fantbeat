@@ -24,7 +24,6 @@ class _HomeScreenState extends State<HomeScreen> {
   String _matchday = "Matchday";
   String _timeLeft = "Loading...";
   List<Map<String, dynamic>> _leaderboard = [];
-  List<Match> _upcomingMatches = [];
   List<Match> _liveMatches = [];
 
   // Your existing carousel items
@@ -84,8 +83,6 @@ class _HomeScreenState extends State<HomeScreen> {
       final upcomingMatches =
           await FootballApiProvider.getUpcomingMatches(competitionId);
       setState(() {
-        _upcomingMatches = upcomingMatches;
-
         // Find the current matchday based on the upcoming matches
         if (upcomingMatches.isNotEmpty) {
           _matchday = "Matchday ${upcomingMatches[0].matchday}";

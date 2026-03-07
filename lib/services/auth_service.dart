@@ -180,7 +180,7 @@ class AuthService {
   // Check if user is logged in
   static Future<bool> isLoggedIn() async {
     final session = _supabase.auth.currentSession;
-    return session != null && session.user != null;
+    return session != null;
   }
 
   // Logout functionality
